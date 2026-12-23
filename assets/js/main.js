@@ -1,4 +1,5 @@
 const WA = '918604519856'; // WhatsApp number, country code first, digits only
+const EMAIL = 'resovaclubandbanquet@gmail.com'; // enquiry copies (FormSubmit; first submission sends an activation email)
 
 // Fade sections in as they scroll into view
 const io = new IntersectionObserver(entries => entries.forEach(e => {
@@ -16,10 +17,16 @@ if (form) {
   form.addEventListener('submit', e => {
     e.preventDefault();
     const d = new FormData(form);
-    const lines = [...new Set(d.keys())]
+    const pairs = [...new Set(d.keys())]
       .map(k => [k, d.getAll(k).join(', ').trim()])
-      .filter(([, v]) => v)
-      .map(([k, v]) => `${k}: ${v}`);
+      .filter(([, v]) => v);
+    const lines = pairs.map(([k, v]) => `${k}: ${v}`);
+    // Email copy of every enquiry, even if they never press Send in WhatsApp. Fire-and-forget so the popup isn't blocked.
+    fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
+      method: 'POST', keepalive: true,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ _subject: 'New website enquiry — Resova', _template: 'table', ...Object.fromEntries(pairs) })
+    }).catch(() => {});
     const text = `Hello Resova, I'd like to enquire.\n\n${lines.join('\n')}`;
     window.open(`https://wa.me/${WA}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   });
