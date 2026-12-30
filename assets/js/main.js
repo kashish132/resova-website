@@ -6,7 +6,7 @@ const EMAIL = 'resovaclubandbanquet@gmail.com'; // enquiry copies (FormSubmit; f
 fbq('init', '26648838104805350');
 fbq('track', 'PageView');
 // Which page they looked at (weddings, venues, haldi...) for retargeting audiences
-fbq('track', 'ViewContent', { content_name: document.title.split(' — ')[0], content_category: location.pathname.replace(/^\/|\.html$/g, '') || 'home' });
+fbq('track', 'ViewContent', { content_name: document.title.split(/ [—|] /)[0], content_category: location.pathname.replace(/^\/|\.html$/g, '') || 'home' });
 // WhatsApp / call taps count as Contact
 document.addEventListener('click', e => {
   if (e.target.closest('a[href*="wa.me"], a[href^="tel:"]')) fbq('track', 'Contact');
