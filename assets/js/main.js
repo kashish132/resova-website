@@ -5,6 +5,8 @@ const EMAIL = 'resovaclubandbanquet@gmail.com'; // enquiry copies (FormSubmit; f
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '26648838104805350');
 fbq('track', 'PageView');
+// Which page they looked at (weddings, venues, haldi...) for retargeting audiences
+fbq('track', 'ViewContent', { content_name: document.title.split(' — ')[0], content_category: location.pathname.replace(/^\/|\.html$/g, '') || 'home' });
 // WhatsApp / call taps count as Contact
 document.addEventListener('click', e => {
   if (e.target.closest('a[href*="wa.me"], a[href^="tel:"]')) fbq('track', 'Contact');
@@ -35,7 +37,10 @@ if (form) {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ _subject: 'New website enquiry — Resova', _template: 'table', ...Object.fromEntries(pairs) })
     }).catch(() => {});
-    fbq('track', 'Lead', { content_name: d.get('Event') || 'Enquiry' });
+    // Advanced matching: the pixel hashes these before sending, so Meta can tie the lead to a Facebook/Instagram profile
+    const ph = (d.get('Phone') || '').replace(/\D/g, '');
+    fbq('init', '26648838104805350', { ph: ph.length === 10 ? '91' + ph : ph, fn: (d.get('Name') || '').trim().split(/\s+/)[0].toLowerCase(), country: 'in' });
+    fbq('track', 'Lead', { content_name: d.get('Event') || 'Enquiry', content_category: d.getAll('Venue').join(', ') || 'Any' });
     const text = `Hello Resova, I'd like to enquire.\n\n${lines.join('\n')}`;
     window.open(`https://wa.me/${WA}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   });
