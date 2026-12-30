@@ -1,6 +1,14 @@
 const WA = '918604519856'; // WhatsApp number, country code first, digits only
 const EMAIL = 'resovaclubandbanquet@gmail.com'; // enquiry copies (FormSubmit; first submission sends an activation email)
 
+// Meta Pixel (dataset "Resova Club and Banquet")
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '26648838104805350');
+fbq('track', 'PageView');
+// WhatsApp / call taps count as Contact
+document.addEventListener('click', e => {
+  if (e.target.closest('a[href*="wa.me"], a[href^="tel:"]')) fbq('track', 'Contact');
+});
 // Fade sections in as they scroll into view
 const io = new IntersectionObserver(entries => entries.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
@@ -27,6 +35,7 @@ if (form) {
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ _subject: 'New website enquiry — Resova', _template: 'table', ...Object.fromEntries(pairs) })
     }).catch(() => {});
+    fbq('track', 'Lead', { content_name: d.get('Event') || 'Enquiry' });
     const text = `Hello Resova, I'd like to enquire.\n\n${lines.join('\n')}`;
     window.open(`https://wa.me/${WA}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   });
